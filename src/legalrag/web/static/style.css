@@ -70,6 +70,7 @@ button.linklike { margin-top: 6px; padding: 0; background: none; border: 0; colo
 button.pill { background: none; border: 1px solid var(--accent); color: var(--accent); border-radius: 99px; padding: 5px 14px; font: inherit; font-size: 14px; cursor: pointer; }
 button.pill:hover { background: var(--soft); }
 .next-question { margin: 18px 0 0; }
+.next-question .history-link { margin-left: 16px; font-size: 14px; white-space: nowrap; }
 .tr-line .tr-field { width: 100%; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; background: var(--bg); color: var(--ink); font: inherit; font-size: 17px; resize: vertical; }
 .tr-line .tr-field:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .tr-line .send { margin-top: 8px; padding: 8px 16px; font-size: 14px; }

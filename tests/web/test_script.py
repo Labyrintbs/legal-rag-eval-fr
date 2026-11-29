@@ -355,6 +355,21 @@ def test_the_button_under_an_answer_empties_the_box_puts_the_cursor_in_it_and_sc
     assert run(page, "document.activeElement === registry.question") and run(page, "registry.ask.scrolled") == 1
 
 
+def test_the_link_to_the_history_is_beside_the_new_question_button_only_from_the_second_saved_question(page):
+    result_area(page)
+    fake_fetch(page, 200, REPLY)
+    start(page, 'ask("Q1 ?")')
+    assert run(page, "byClass(registry.result, 'history-link').length") == 0  # one question: nothing to go back to
+    fake_fetch(page, 200, {**REPLY, "request_id": "s" * 32})
+    start(page, 'ask("Q2 ?")')
+    assert run(page, "byClass(registry.result, 'history-link').map((a) => [a.textContent, a.getAttribute('href'), a.parent.className])") == [
+        ["Historique", "/history", "next-question"]]
+    start(page, 'lang = "en"; show()')
+    assert run(page, "byClass(registry.result, 'history-link')[0].textContent") == "History"
+    start(page, "window.sessionStorage = makeStore({ broken: true }); show()")
+    assert run(page, "byClass(registry.result, 'history-link').length") == 0  # a history that cannot be read is not offered
+
+
 def test_a_busy_reply_has_its_own_message_in_both_languages_and_no_french_reason_on_the_english_page(page):
     give(page, "busy", {**REPLY, "outcome": "rate_limited", "claims": [], "articles": [], "busy": True, "retry_after": 2,
                         "reason": "une autre question est déjà en cours depuis votre connexion : attendez sa réponse"})
