@@ -13,11 +13,12 @@ compose() { sudo env CODE_VERSION="$VERSION" docker compose -f compose.server.ya
 
 read_state() { current=""; previous=""; [ -f "$STATE" ] && { read -r current; read -r previous; } < "$STATE" || true; }
 
-wait_healthy() {  # prints the health JSON of the proxy within 3 minutes, or fails
-    local address
-    address=$(compose port proxy 80)
+wait_healthy() {  # prints the health JSON of the app within 3 minutes, or fails
+    # Asked inside the app container, not through the proxy: in HTTPS mode the proxy's port 80 answers with a redirect, not JSON.
     for _ in $(seq 1 60); do
-        if body=$(curl -fsS --max-time 5 "http://$address/health" 2>/dev/null); then echo "$body"; return 0; fi
+        if body=$(compose exec -T app python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read().decode())" </dev/null 2>/dev/null); then
+            echo "$body"; return 0
+        fi
         sleep 3
     done
     return 1
