@@ -3,7 +3,7 @@ from pathlib import Path
 
 from legalrag.web import build
 
-NGINX = Path(__file__).parents[2] / "deploy/nginx.conf"
+NGINX = Path(__file__).parents[2] / "deploy/nginx/snippets/app.inc"
 
 
 def test_a_failing_model_call_ends_before_the_proxy_gives_up():

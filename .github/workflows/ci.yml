@@ -82,4 +82,11 @@ jobs:
         run: |
           docker compose -f compose.server.yaml config -q
           # --add-host: nginx refuses to start when it cannot resolve the name of the app
-          docker run --rm --add-host app:127.0.0.1 -v "$PWD/deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.28-alpine nginx -t
+          # the three modes; the HTTPS one needs a certificate to exist, so a throwaway one is made
+          certs=$(mktemp -d); mkdir -p "$certs/live/droit.hongmingfang.fr"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=droit.hongmingfang.fr" \
+            -keyout "$certs/live/droit.hongmingfang.fr/privkey.pem" -out "$certs/live/droit.hongmingfang.fr/fullchain.pem"
+          for mode in plain acme tls; do
+            docker run --rm --add-host app:127.0.0.1 -v "$PWD/deploy/nginx/$mode.conf:/etc/nginx/conf.d/default.conf:ro" \
+              -v "$PWD/deploy/nginx/snippets:/etc/nginx/snippets:ro" -v "$certs:/etc/letsencrypt:ro" nginx:1.28-alpine nginx -t
+          done

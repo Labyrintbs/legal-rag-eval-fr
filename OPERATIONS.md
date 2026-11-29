@@ -8,7 +8,8 @@ How the server stack is run. **Tested** means tried on the Mac on 2026-11-26 or 
 
 | Service | Image | Reachable from outside |
 |---|---|---|
-| `proxy` | nginx 1.28, config `deploy/nginx.conf` | port 80 only (443 and certbot come in phase 2) |
+| `proxy` | nginx 1.28, config `deploy/nginx/*.conf` chosen by `NGINX_CONF` (see "HTTPS") | ports 80 and 443 when published; private by default |
+| `certbot` | certbot 3.3.0, profile `tools`: run on demand by `deploy/certificate.sh`, never started by `up` | no |
 | `app` | built from `Dockerfile`, runs `legalrag serve` | no |
 | `db` | pgvector 0.8.7 on Postgres 16 | no |
 

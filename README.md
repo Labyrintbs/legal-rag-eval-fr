@@ -62,7 +62,7 @@ The vectors are shared as a GitHub Release asset and are never committed. To rec
 
 ## Server stack
 
-`compose.server.yaml` runs the service behind nginx with its own database and the model weights in a volume (`Dockerfile`, `deploy/nginx.conf`). The model provider is a setting (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_THINKING_OFF`; DeepSeek when empty); a model needs a price row in `src/legalrag/llm.py`. Steps, settings, the kill switch and the checks are in [OPERATIONS.md](OPERATIONS.md); the plan and its measured numbers are in `docs/decisions/0009-deployment-stage-plan.md`. CI builds the image for amd64 on every push.
+`compose.server.yaml` runs the service behind nginx with its own database and the model weights in a volume (`Dockerfile`, `deploy/nginx/`). The model provider is a setting (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_THINKING_OFF`; DeepSeek when empty); a model needs a price row in `src/legalrag/llm.py`. Steps, settings, the kill switch and the checks are in [OPERATIONS.md](OPERATIONS.md); the plan and its measured numbers are in `docs/decisions/0009-deployment-stage-plan.md`. CI builds the image for amd64 on every push.
 
 ## First retrieval results
 
