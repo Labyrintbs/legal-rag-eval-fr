@@ -38,6 +38,14 @@ def test_the_https_mode_redirects_to_a_fixed_host_refuses_other_names_and_sets_h
     assert "ssl_reject_handshake on;" in conf and "Strict-Transport-Security" in conf and "ssl_protocols TLSv1.2 TLSv1.3;" in conf
 
 
+def test_every_mode_listens_on_ipv6_too_because_the_compose_network_has_ipv6():
+    for mode in MODES:
+        assert "listen [::]:80 default_server;" in read(f"{mode}.conf"), mode
+    assert "listen [::]:443 ssl;" in read("tls.conf") and "listen [::]:443 ssl default_server;" in read("tls.conf")
+    compose = (ROOT / "compose.server.yaml").read_text()
+    assert "enable_ipv6: true" in compose  # without it an IPv6 visitor reaches the app as the Docker gateway
+
+
 def test_the_compose_file_is_private_and_plain_by_default_and_certbot_never_starts_with_up():
     compose = (ROOT / "compose.server.yaml").read_text()
     assert "${NGINX_CONF:-./deploy/nginx/plain.conf}" in compose

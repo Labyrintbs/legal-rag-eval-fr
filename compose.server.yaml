@@ -66,6 +66,16 @@ services:
       - certbot-www:/var/www/certbot
       - letsencrypt:/etc/letsencrypt
 
+# IPv6 on the stack's network (private ULA range, fd00::/8): without it Docker forwards an IPv6 visitor through a relay and the app
+# sees the gateway address (172.x) instead of the visitor's own, which breaks the per-visitor limits (OPERATIONS.md, "HTTPS").
+networks:
+  default:
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+        - subnet: fd5c:2f1a:9b30:1::/64
+
 volumes:
   pgdata:
   models:
