@@ -159,6 +159,10 @@ td.num { font: 600 16px var(--sans); white-space: nowrap; color: var(--accent); 
   .cards { grid-template-columns: 1fr; }
   .answer { padding: 18px 16px; }
   .top { flex-wrap: wrap; gap: 6px; }
+  /* the menu wraps to a second line instead of running off the screen; each link stays on one line; FR and EN stay side by side */
+  .top nav { flex-wrap: wrap; gap: 4px 16px; width: 100%; }
+  .top nav a { white-space: nowrap; padding: 6px 0; }
+  .lang { display: inline-flex; gap: 6px; flex: none; }
   /* buttons a finger can hit (about 44 px high), and a readable status tag */
   button.pill { padding: 11px 16px; }
   .hist .hist-actions { gap: 10px; }

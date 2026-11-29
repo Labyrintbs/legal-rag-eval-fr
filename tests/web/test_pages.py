@@ -170,6 +170,13 @@ def test_the_privacy_page_names_the_model_provider_and_the_country_of_the_server
     assert "(DeepSeek)" not in french and "(DeepSeek)" not in english  # the model's company no longer receives the question
 
 
+def test_the_menu_wraps_on_a_phone_instead_of_running_off_the_screen():
+    css = (STATIC / "style.css").read_text()
+    phone = css.split("@media (max-width: 640px) {")[1]
+    assert ".top nav { flex-wrap: wrap;" in phone and ".top nav a { white-space: nowrap;" in phone
+    assert ".lang { display: inline-flex;" in phone  # FR and EN stay side by side
+
+
 def test_a_written_answer_says_that_an_ai_wrote_it():
     source = (STATIC / "app.js").read_text()
     assert source.count('ai_note: "') == 2 and source.count('text: t("ai_note")') == 1  # one text per language, shown on every answer card
