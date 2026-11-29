@@ -7,9 +7,9 @@
 
 const T = {
   fr: {
-    history_empty: "Aucune question pour le moment.", history_show: "Afficher la réponse", history_hide: "Masquer la réponse",
-    history_show_result: "Afficher le résultat", history_hide_result: "Masquer le résultat", history_answered: "Répondu", history_noanswer: "Sans réponse",
-    history_edit: "Modifier cette question", history_delete: "Supprimer cette entrée",
+    history_empty: "Aucune question pour le moment.", history_show: "Voir la réponse", history_hide: "Masquer",
+    history_show_result: "Voir le résultat", history_hide_result: "Masquer", history_answered: "Répondu", history_noanswer: "Sans réponse",
+    history_edit: "Modifier", history_delete: "Supprimer",
     history_empty_tab: "La liste de cet onglet disparaît quand vous le fermez : cochez la case ci-dessus pour la garder sur cet appareil.",
     history_blocked: "Votre navigateur ne permet pas de garder l'historique : la liste restera vide.",
     history_full: "Le navigateur refuse d'écrire (stockage plein ou bloqué) : les nouvelles questions ne seront pas gardées.",
@@ -47,9 +47,8 @@ const T = {
     pii_nir: "un numéro de sécurité sociale", pii_birth: "une date de naissance",
   },
   en: {
-    history_empty: "No questions yet.", history_show: "Show the answer", history_hide: "Hide the answer",
-    history_show_result: "Show the result", history_hide_result: "Hide the result", history_answered: "Answered", history_noanswer: "No answer",
-    history_edit: "Edit this question", history_delete: "Delete this entry",
+    history_empty: "No questions yet.", history_show: "Show answer", history_hide: "Hide", history_show_result: "Show result", history_hide_result: "Hide",
+    history_answered: "Answered", history_noanswer: "No answer", history_edit: "Edit", history_delete: "Delete",
     history_empty_tab: "This tab's list is lost when you close the tab: tick the box above to keep it on this device.",
     history_blocked: "Your browser does not allow keeping the history: the list will stay empty.",
     history_full: "The browser refuses to write (storage full or blocked): new questions will not be kept.",

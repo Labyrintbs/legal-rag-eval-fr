@@ -242,19 +242,19 @@ def test_a_closed_entry_shows_its_status_and_the_french_question_and_a_refusal_i
                  ("Rien ?", {**REPLY, "request_id": "c", "outcome": "refused_weak_retrieval", "claims": []}))
     assert run(page, "byClass(registry.history, 'hist-status').map((n) => n.textContent)") == ["Sans réponse", "Sans réponse", "Répondu"]
     assert run(page, "byClass(registry.history, 'hist-fr').map((n) => n.textContent)") == ["Question traduite en français : Quelle période d'essai ?"]
-    assert run(page, "toggles().map((b) => b.textContent)") == ["Afficher le résultat", "Afficher le résultat", "Afficher la réponse"]
+    assert run(page, "toggles().map((b) => b.textContent)") == ["Voir le résultat", "Voir le résultat", "Voir la réponse"]
     start(page, "toggles()[0].click()")
-    assert run(page, "toggles()[0].textContent") == "Masquer le résultat"
+    assert run(page, "toggles()[0].textContent") == "Masquer"
     start(page, 'lang = "en"; drawHistory()')
     assert run(page, "byClass(registry.history, 'hist-status').map((n) => n.textContent)") == ["No answer", "No answer", "Answered"]
-    assert run(page, "toggles().map((b) => b.textContent)") == ["Hide the result", "Show the result", "Show the answer"]  # the opened one stays open
+    assert run(page, "toggles().map((b) => b.textContent)") == ["Hide", "Show result", "Show answer"]  # the opened one stays open
     assert run(page, "byClass(registry.history, 'hist-fr')[0].textContent") == "Question translated into French: Quelle période d'essai ?"
 
 
 def test_delete_removes_only_its_entry_and_edit_hands_the_old_question_to_the_first_page_through_the_tab_memory(page):
     history_page(page, ("Première ?", REPLY), ("Seconde ?", {**REPLY, "request_id": "b"}))
     assert run(page, "byClass(registry.history, 'hist').map((e) => byTag(e, 'button').map((b) => b.textContent))") == [
-        ["Afficher la réponse", "Modifier cette question", "Supprimer cette entrée"]] * 2
+        ["Voir la réponse", "Modifier", "Supprimer"]] * 2
     start(page, "lastDeleteAt = 0; byTag(byClass(registry.history, 'hist')[0], 'button')[2].click()")  # delete the newest
     assert run(page, "readHistory().map((e) => e.question)") == ["Première ?"]
     assert run(page, "byClass(registry.history, 'hist').length") == 1  # drawn again
@@ -308,7 +308,7 @@ def test_a_change_of_language_keeps_the_opened_entries_open_and_a_deleted_one_is
     assert run(page, "byClass(registry.history, 'hist-body').map((n) => n.hidden)") == [True, False]
     start(page, 'lang = "en"; drawHistory()')
     assert run(page, "byClass(registry.history, 'hist-body').map((n) => n.hidden)") == [True, False]
-    assert run(page, "toggles().map((b) => b.textContent)") == ["Show the answer", "Hide the answer"]
+    assert run(page, "toggles().map((b) => b.textContent)") == ["Show answer", "Hide"]
     assert "Answer given on" in run(page, "byClass(registry.history, 'hist-body')[1].textContent")  # written in the new language
     start(page, "toggles()[1].click(); drawHistory()")  # closed by the visitor: stays closed
     assert run(page, "byClass(registry.history, 'hist-body').map((n) => n.hidden)") == [True, True]
@@ -409,15 +409,15 @@ def test_every_button_of_an_entry_says_which_question_it_is_for_and_the_show_but
     long = "Quelle est la durée de la période d'essai pour un cadre embauché en CDI ?"
     history_page(page, (long, REPLY), ("Courte ?", {**REPLY, "request_id": "b"}))
     labels = run(page, "byClass(registry.history, 'hist').map((e) => byTag(e, 'button').map((b) => b.getAttribute('aria-label')))")
-    assert labels[1] == ["Afficher la réponse : " + long[:40] + "…", "Modifier cette question : " + long[:40] + "…",
-                         "Supprimer cette entrée : " + long[:40] + "…"]
-    assert labels[0][0] == "Afficher la réponse : Courte ?"  # a short question is not cut
+    assert labels[1] == ["Voir la réponse : " + long[:40] + "…", "Modifier : " + long[:40] + "…",
+                         "Supprimer : " + long[:40] + "…"]
+    assert labels[0][0] == "Voir la réponse : Courte ?"  # a short question is not cut
     assert run(page, "toggles().map((b) => b.getAttribute('aria-expanded'))") == ["false", "false"]
     start(page, "toggles()[0].click()")
     assert run(page, "toggles()[0].getAttribute('aria-expanded')") == "true"
-    assert run(page, "toggles()[0].getAttribute('aria-label')") == "Masquer la réponse : Courte ?"
+    assert run(page, "toggles()[0].getAttribute('aria-label')") == "Masquer : Courte ?"
     start(page, 'lang = "en"; drawHistory()')  # drawn again, still open
-    assert run(page, "[toggles()[0].getAttribute('aria-expanded'), toggles()[0].getAttribute('aria-label')]") == ["true", "Hide the answer: Courte ?"]
+    assert run(page, "[toggles()[0].getAttribute('aria-expanded'), toggles()[0].getAttribute('aria-label')]") == ["true", "Hide: Courte ?"]
 
 
 def test_after_a_delete_the_focus_goes_to_the_entry_now_at_that_place_then_to_the_last_then_to_the_tick_box(page):
