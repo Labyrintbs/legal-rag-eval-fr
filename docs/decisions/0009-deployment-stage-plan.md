@@ -206,6 +206,8 @@ Each phase ends with a review gate; the next does not start before the user appr
 
 **P5-7. The gate: what the owner sees.** A table of the week: questions per day and distinct visitors; answered, refused and error shares; model time and total time (median and 95th percentile); cost per answer and the total against the Scaleway bill; cache hit rate; counts of 429 and 503; `llm_failing` and `llm_other_model` events; heartbeat or monitor alerts; votes, comments and messages; certificate state. Then the decision: announce (phase 6), fix first, or close.
 
+**P5-2 done 2026-11-29 (details in `OPERATIONS.md`, "HTTPS"):** nginx in three modes (`deploy/nginx/`), a certbot container and `deploy/certificate.sh`; a test then the real Let's Encrypt certificate for `droit.hongmingfang.fr` (to 2027-02-27); the renewal dry run and the daily cron tested; HTTPS verified on localhost (trusted certificate, TLS 1.3, HTTP/2, headers, fixed-address redirect, bare IP refused); the site stayed closed (ports 80 and 443 closed again). **Finding:** IPv6 visitors reach the app as the Docker gateway address, so the `AAAA` record must go (or Docker IPv6 must be fixed) before opening. **To do:** a third Healthchecks check for `CERT_PING_URL`; the outside monitor of the certificate end date (P5-4).
+
 **Needs from the owner:** P5-0 item 5 (SSH); the domain choice and purchase; accounts at the registrar and UptimeRobot; the audience list and the message; an explicit "open" at the start of P5-3.
 **Time and cost:** the domain (about 10 to 15 euros a year); the running cost (server about 10 euros a month, model within the free tier at first); an evening for DNS and HTTPS, plus the week.
 
