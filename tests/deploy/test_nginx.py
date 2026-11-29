@@ -38,6 +38,12 @@ def test_the_https_mode_redirects_to_a_fixed_host_refuses_other_names_and_sets_h
     assert "ssl_reject_handshake on;" in conf and "Strict-Transport-Security" in conf and "ssl_protocols TLSv1.2 TLSv1.3;" in conf
 
 
+def test_the_https_mode_asks_search_engines_not_to_index_the_site_during_the_soft_launch():
+    conf = read("tls.conf")
+    assert 'add_header X-Robots-Tag "noindex, nofollow" always;' in conf
+    assert "location = /robots.txt" in conf and "Disallow: /" in conf
+
+
 def test_every_mode_listens_on_ipv6_too_because_the_compose_network_has_ipv6():
     for mode in MODES:
         assert "listen [::]:80 default_server;" in read(f"{mode}.conf"), mode
