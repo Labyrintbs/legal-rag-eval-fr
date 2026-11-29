@@ -177,6 +177,14 @@ def test_the_menu_wraps_on_a_phone_instead_of_running_off_the_screen():
     assert ".lang { display: inline-flex;" in phone  # FR and EN stay side by side
 
 
+def test_after_an_answer_a_button_empties_the_box_and_the_last_question_is_selected_when_the_box_gets_focus():
+    source = (STATIC / "app.js").read_text()
+    assert source.count('new_question: "') == 2 and 'text: t("new_question")' in source  # one text per language, under every answer
+    new = source.split("function startNewQuestion() {")[1].split("\n}")[0]
+    assert 'box.value = "";' in new and ".focus(" in new and "scrollIntoView" in new
+    assert 'box.addEventListener("focus"' in source and "box.value === last.original" in source  # a draft is not selected
+
+
 def test_a_written_answer_says_that_an_ai_wrote_it():
     source = (STATIC / "app.js").read_text()
     assert source.count('ai_note: "') == 2 and source.count('text: t("ai_note")') == 1  # one text per language, shown on every answer card

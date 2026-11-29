@@ -343,6 +343,18 @@ def test_the_masking_notice_is_shown_only_for_a_reply_that_used_the_question(pag
     assert run(page, "byClass(registry.result, 'notice').length") == 1
 
 
+def test_the_button_under_an_answer_empties_the_box_puts_the_cursor_in_it_and_scrolls_to_it(page):
+    result_area(page)
+    page.eval("for (const id of ['question', 'count', 'english', 'ask']) registry[id] = new FakeNode('div'); "
+              "registry.ask.scrolled = 0; registry.ask.scrollIntoView = () => { registry.ask.scrolled += 1; }; registry.question.value = 'Quelle durée ?'")
+    fake_fetch(page, 200, REPLY)
+    start(page, 'ask("Quelle durée ?")')
+    assert run(page, "byClass(registry.result, 'next-question').length") == 1  # under the answer, not above it
+    start(page, "byTag(registry.result, 'button').filter((b) => b.className === 'pill')[0].click()")
+    assert run(page, "registry.question.value") == "" and run(page, "registry.count.textContent") == "0 / 500"
+    assert run(page, "document.activeElement === registry.question") and run(page, "registry.ask.scrolled") == 1
+
+
 def test_a_busy_reply_has_its_own_message_in_both_languages_and_no_french_reason_on_the_english_page(page):
     give(page, "busy", {**REPLY, "outcome": "rate_limited", "claims": [], "articles": [], "busy": True, "retry_after": 2,
                         "reason": "une autre question est déjà en cours depuis votre connexion : attendez sa réponse"})
@@ -678,7 +690,7 @@ def test_a_reply_with_status_200_that_is_not_a_reply_this_page_knows_is_a_failur
     result_area(page)
     fake_fetch(page, 200, body)
     start(page, 'ask("Q ?")')
-    assert run(page, "registry.result.textContent") == "Le service a rencontré un problème. Réessayez dans un instant."
+    assert run(page, "registry.result.textContent") == "Le service a rencontré un problème. Réessayez dans un instant.Poser une autre question"
     assert run(page, "readHistory()") == []
 
 
@@ -970,7 +982,7 @@ def test_the_result_shows_the_masking_notice_then_the_translated_question_then_t
     give(page, "shown", {"reply": {**REPLY, "masked": ["email", "phone"], "question_masked": "Quelle durée ? [e-mail] [téléphone]",
                                    "question_fr": "Quelle durée ?"}, "status": 200, "retryAfter": None})
     start(page, "last = shown; show()")  # `last` is a variable of the script, not a global property
-    assert run(page, "registry.result.children.map((n) => n.className)") == ["notice", "tr-line", "answer"]
+    assert run(page, "registry.result.children.map((n) => n.className)") == ["notice", "tr-line", "answer", "next-question"]
     notice = run(page, "registry.result.children[0].textContent")
     assert "une adresse e-mail, un numéro de téléphone" in notice and "Quelle durée ? [e-mail] [téléphone]" in notice
 
@@ -1070,9 +1082,9 @@ def test_a_failed_translation_of_the_question_is_told_as_such_and_has_no_vote_or
     result_area(page)
     fake_fetch(page, 502, {**REPLY, "outcome": "llm_error", "claims": [], "articles": [], "reason": "La traduction de la question a échoué."})
     start(page, 'ask("How long?", true)')
-    assert run(page, "registry.result.textContent") == "La traduction de votre question a échoué. Réessayez, ou écrivez-la en français."
+    assert run(page, "registry.result.textContent") == "La traduction de votre question a échoué. Réessayez, ou écrivez-la en français.Poser une autre question"
     start(page, 'lang = "en"; show()')
-    assert run(page, "registry.result.textContent") == "The translation of your question failed. Try again, or write it in French."
+    assert run(page, "registry.result.textContent") == "The translation of your question failed. Try again, or write it in French.Ask another question"
     fake_fetch(page, 502, {**REPLY, "outcome": "llm_error", "claims": [], "articles": []})  # the model failed on a French question: no articles to show
     start(page, 'ask("Quelle durée ?")')
     assert run(page, "registry.result.textContent").startswith("The AI model did not answer. Try again in a moment.")
