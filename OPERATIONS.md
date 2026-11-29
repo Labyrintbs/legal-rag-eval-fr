@@ -92,6 +92,19 @@ First Scaleway billing view, 2026-11-28 (VAT excluded, project `legalrag-demo`):
 | **2027-02-15** (the trial ends about 2027-02-25) | In the Scaleway console look at Billing and the size of the bucket `legalrag-backup-7k3q9x`; find out what happens after the 90-day free trial of Object Storage | The trial gives 750 GB for 90 days from the bucket's creation, then pay as you go (Multi-AZ about 0.016 euro per GB a month, so about a cent for this backup); the end-of-trial behaviour is not written in the contract pages read |
 | **2027-10-27** (the key expires about 2027-11-27; the console shows the exact date) | Replace the backup API key: IAM, API keys, generate a new key for the application `legalrag-backup` (preferred project `legalrag-demo`), put it in `.env` on the server and in the local `.env`, run a backup by hand, then delete the old key | Keys of this organisation last 1 year at most; an expired key makes the nightly backup fail (the heartbeat should tell, once it exists) |
 | **Any time** | The backup passphrase (`BACKUP_PASSPHRASE`) is also in the owner's password manager. Without it the backups cannot be read, and no one can recover it | It is the only item of the backup that cannot be recovered |
+| **2026-12-06** | `deploy/backup.sh snapshots` on the server: at most 7 daily copies per kind (`db`, `config`) should remain | The same-day test copies of 2026-11-27 were kept by the retention rule; the first real proof of the pruning comes when a day falls out of the 7 |
+
+## Dates to remember (domain `hongmingfang.fr`, OVH, bought 2026-11-29, order 264065565)
+
+The registry says: registered 2026-11-29, **expires 2029-11-29**; the demo will be at `droit.hongmingfang.fr`.
+
+| When | What | Why |
+|---|---|---|
+| **2026-11-30** (or the next days) | In the OVH Control Panel, Services page, set the renewal of `hongmingfang.fr` to **Every year**, automatic. If the error "An error has occurred setting up renewal" persists after two days, open a support request with the order number | The contract says renewals repeat for the same duration as the initial term (3 years); the cart said 7.79 euros a year. On 2026-11-29 the billing record of the new order was not synced (status "-"), so the setting failed |
+| **2026-12-** (once the panel updates) | Check that DNSSEC shows ON in the domain's DNS zone tab, and that `secureDNS` is present in `https://rdap.nic.fr/domain/hongmingfang.fr` | Activation was "in progress" on 2026-11-29 |
+| **2028-08** | Update the payment card at OVH (the card in use expires 09/2028) | The first renewal fee is taken in October 2029, after that expiry; an unpaid renewal ends in deletion (with a redemption period) |
+| **2029-08** | Open the domain page: renewal setting and amount; make sure the card is valid. The fee is taken at least 30 days before 2029-11-29; a change of the automatic renewal must be made at least 31 days before | Contract article 6 |
+| **Any time** | Answer any OVH or AFNIC email about the holder's data within 2 working days; keep the holder's e-mail and phone valid | AFNIC charter articles 5.1 and 63 to 67; the holder check (NIS2) was completed on 2026-11-29 |
 
 ## When the model side fails (tested with fakes, and the 429 with real calls on 2026-11-27)
 
