@@ -36,11 +36,19 @@ start() {  # start VERSION: containers of that image, then the checks
     esac
 }
 
+prune_images() {  # keeps the images of the two versions of the state file (running, and the one to roll back to); a running image cannot be removed
+    local tag
+    for tag in $(sudo docker images legalrag --format '{{.Tag}}'); do
+        case " $(sed -n 1,2p "$STATE" | tr '\n' ' ') " in *" $tag "*) ;; *) sudo docker rmi "legalrag:$tag" >/dev/null 2>&1 || true ;; esac
+    done
+}
+
 read_state
 if [ "${1:-}" = "rollback" ]; then
     [ -n "$previous" ] || { echo "no previous version recorded" >&2; exit 1; }
     start "$previous"
     printf '%s\n%s\n' "$previous" "$current" > "$STATE"
+    prune_images
     exit 0
 fi
 
@@ -51,6 +59,7 @@ new=$(git rev-parse --short HEAD)
 VERSION="$new" compose build app
 if start "$new"; then
     [ "$new" = "$current" ] || printf '%s\n%s\n' "$new" "$current" > "$STATE"
+    prune_images
     echo "deployed $new"
 else
     code=$?
