@@ -112,8 +112,8 @@ def test_a_vote_removes_the_entry_only_for_the_client_who_got_the_reply(conn):
     assert cache.drop_for_vote(conn, "r2", None) is False  # no known client on either side
     assert cache.drop_for_vote(conn, "r3", "alice") is False
     assert cache.drop_for_vote(conn, "unknown", "alice") is False
-    assert cache.counts(conn)[0] == 1
-    assert cache.drop_for_vote(conn, "r1", "alice") is True and cache.counts(conn)[0] == 0
+    assert cache.counts(conn, NOW)[0] == 1
+    assert cache.drop_for_vote(conn, "r1", "alice") is True and cache.counts(conn, NOW)[0] == 0
 
 
 def test_a_vote_on_a_stored_reply_or_a_refusal_cannot_remove_an_entry_only_the_visitor_the_model_answered_can(conn):
@@ -130,7 +130,7 @@ def test_a_vote_on_a_stored_reply_or_a_refusal_cannot_remove_an_entry_only_the_v
 def test_a_vote_keeps_a_pinned_entry(conn):
     cache.put(conn, key(), "answered", REPLY, NOW, pinned=True)
     add_trace(conn, "r1", "alice", key())
-    assert cache.drop_for_vote(conn, "r1", "alice") is False and cache.counts(conn)[0] == 1
+    assert cache.drop_for_vote(conn, "r1", "alice") is False and cache.counts(conn, NOW)[0] == 1
 
 
 def test_the_data_version_changes_with_the_corpus_and_the_chunking_run(conn):
