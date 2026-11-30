@@ -38,6 +38,7 @@ start() {  # start VERSION: containers of that image, then the checks
 
 prune_images() {  # keeps the images of the two versions of the state file (running, and the one to roll back to); a running image cannot be removed
     local tag
+    sudo docker builder prune --keep-storage 5GB -f >/dev/null 2>&1 || true  # each build leaves several GB of layers behind
     for tag in $(sudo docker images legalrag --format '{{.Tag}}'); do
         case " $(sed -n 1,2p "$STATE" | tr '\n' ' ') " in *" $tag "*) ;; *) sudo docker rmi "legalrag:$tag" >/dev/null 2>&1 || true ;; esac
     done
