@@ -18,6 +18,8 @@ echo "== the service today (spending against the cap, per-visitor limits)"
 in_app legalrag service status
 echo "== the last 24 hours (counts, no text)"
 in_app legalrag traces summary --days 1
+echo "== page loads per day (no addresses; '/' = home page incl. crawlers, '/examples' = a browser ran the page script)"
+compose exec -T proxy sh -c 'awk "\$3 == 200 { n[\$1 \" \" \$2]++ } END { for (k in n) print k, n[k] }" /var/log/nginx/pages.log 2>/dev/null | sort | tail -8' </dev/null || true
 echo "== certificate that visitors get"
 deploy/certificate.sh check 2>&1 | grep -v "^ Container" || true
 echo "== the last backup copies"

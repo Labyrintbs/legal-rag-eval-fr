@@ -53,6 +53,7 @@ services:
       - ./deploy/nginx/snippets:/etc/nginx/snippets:ro
       - certbot-www:/var/www/certbot:ro
       - letsencrypt:/etc/letsencrypt:ro
+      - pagelog:/var/log/nginx  # the page-load count only: no address, no browser (snippets/common.conf)
     depends_on:
       app:
         condition: service_healthy
@@ -81,3 +82,4 @@ volumes:
   models:
   certbot-www:
   letsencrypt:
+  pagelog:

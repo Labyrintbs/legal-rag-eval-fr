@@ -17,8 +17,20 @@ def test_every_mode_includes_the_shared_limits():
 
 def test_the_shared_limits_keep_visitors_addresses_out_of_the_logs_and_cap_the_request():
     common = read("snippets/common.conf")
-    for line in ("access_log off;", "server_tokens off;", "client_max_body_size 16k;", "client_body_timeout 10s;"):
+    for line in ("server_tokens off;", "client_max_body_size 16k;", "client_body_timeout 10s;"):
         assert line in common, line
+
+
+def test_the_only_access_log_counts_page_loads_and_holds_no_address_or_browser():
+    common = read("snippets/common.conf")
+    logs = re.findall(r"^\s*access_log\s+(.+);", common, re.MULTILINE)
+    assert logs == ["/var/log/nginx/pages.log pages if=$page_load"]  # one log, and only for the two page paths
+    fmt = re.search(r"log_format pages '([^']+)';", common).group(1)
+    assert fmt == "$day $uri $status"  # a day, not a time; no $remote_addr, $http_user_agent, $http_referer or $args
+    assert re.search(r"map \$uri \$page_load \{[^}]*/ +1;[^}]*/examples +1;[^}]*default +0;", common)
+    for mode in MODES:
+        assert "access_log" not in read(f"{mode}.conf"), mode  # no mode adds a log of its own
+    assert "pagelog:/var/log/nginx" in (ROOT / "compose.server.yaml").read_text()  # kept across a redeploy
 
 
 def test_the_proxy_replaces_the_visitor_address_header_the_app_trusts():
